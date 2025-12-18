@@ -16,20 +16,21 @@ interface Room {
 }
 
 // Sample room layout - In a real app, this would come from the database
+// Using UUIDs to match database schema
 const ROOMS: Room[] = [
   // Floor 1
-  { id: '1', name: '과학실', floor: 1, room_type: 'special', capacity: 30, x: 50, y: 50, width: 100, height: 80 },
-  { id: '2', name: '컴퓨터실', floor: 1, room_type: 'special', capacity: 35, x: 170, y: 50, width: 100, height: 80 },
-  { id: '3', name: '교무실 A', floor: 1, room_type: 'teacher_room', capacity: 10, x: 290, y: 50, width: 80, height: 80 },
-  { id: '4', name: '1-1 교실', floor: 1, room_type: 'classroom', capacity: 40, x: 50, y: 150, width: 90, height: 70 },
-  { id: '5', name: '1-2 교실', floor: 1, room_type: 'classroom', capacity: 40, x: 160, y: 150, width: 90, height: 70 },
+  { id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', name: '과학실', floor: 1, room_type: 'special', capacity: 30, x: 50, y: 50, width: 100, height: 80 },
+  { id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', name: '컴퓨터실', floor: 1, room_type: 'special', capacity: 35, x: 170, y: 50, width: 100, height: 80 },
+  { id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', name: '교무실 A', floor: 1, room_type: 'teacher_room', capacity: 10, x: 290, y: 50, width: 80, height: 80 },
+  { id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', name: '1-1 교실', floor: 1, room_type: 'classroom', capacity: 40, x: 50, y: 150, width: 90, height: 70 },
+  { id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a15', name: '1-2 교실', floor: 1, room_type: 'classroom', capacity: 40, x: 160, y: 150, width: 90, height: 70 },
 
   // Floor 2
-  { id: '6', name: '미술실', floor: 2, room_type: 'special', capacity: 25, x: 450, y: 50, width: 100, height: 80 },
-  { id: '7', name: '음악실', floor: 2, room_type: 'special', capacity: 20, x: 570, y: 50, width: 100, height: 80 },
-  { id: '8', name: '교무실 B', floor: 2, room_type: 'teacher_room', capacity: 10, x: 690, y: 50, width: 80, height: 80 },
-  { id: '9', name: '2-1 교실', floor: 2, room_type: 'classroom', capacity: 40, x: 450, y: 150, width: 90, height: 70 },
-  { id: '10', name: '2-2 교실', floor: 2, room_type: 'classroom', capacity: 40, x: 560, y: 150, width: 90, height: 70 },
+  { id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a21', name: '미술실', floor: 2, room_type: 'special', capacity: 25, x: 450, y: 50, width: 100, height: 80 },
+  { id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22', name: '음악실', floor: 2, room_type: 'special', capacity: 20, x: 570, y: 50, width: 100, height: 80 },
+  { id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a23', name: '교무실 B', floor: 2, room_type: 'teacher_room', capacity: 10, x: 690, y: 50, width: 80, height: 80 },
+  { id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a24', name: '2-1 교실', floor: 2, room_type: 'classroom', capacity: 40, x: 450, y: 150, width: 90, height: 70 },
+  { id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a25', name: '2-2 교실', floor: 2, room_type: 'classroom', capacity: 40, x: 560, y: 150, width: 90, height: 70 },
 ]
 
 const getRoomColor = (roomType: string) => {

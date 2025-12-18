@@ -17,11 +17,10 @@ CREATE TABLE room_reservations (
   user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
   user_email TEXT NOT NULL,
   reservation_date DATE NOT NULL,
-  start_time TIME NOT NULL,
-  end_time TIME NOT NULL,
+  period TEXT NOT NULL CHECK (period IN ('self_study_1', 'self_study_2', 'self_study_3', 'extension_1', 'extension_2')),
   purpose TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW()),
-  CONSTRAINT no_overlap UNIQUE (room_id, reservation_date, start_time, end_time)
+  CONSTRAINT no_overlap UNIQUE (room_id, reservation_date, period)
 );
 
 -- Create teacher_presence table (for showing which teachers are present)
@@ -59,15 +58,17 @@ CREATE POLICY "Users can delete their own reservations" ON room_reservations
 CREATE POLICY "Anyone can read teacher presence" ON teacher_presence
   FOR SELECT USING (true);
 
--- Insert some sample rooms
-INSERT INTO rooms (name, floor, room_type, capacity) VALUES
-  ('Science Lab', 1, 'special', 30),
-  ('Art Room', 2, 'special', 25),
-  ('Music Room', 2, 'special', 20),
-  ('Computer Lab', 1, 'special', 35),
-  ('Teacher Room A', 1, 'teacher_room', 10),
-  ('Teacher Room B', 2, 'teacher_room', 10),
-  ('Classroom 101', 1, 'classroom', 40),
-  ('Classroom 102', 1, 'classroom', 40),
-  ('Classroom 201', 2, 'classroom', 40),
-  ('Classroom 202', 2, 'classroom', 40);
+-- Insert sample rooms with matching UUIDs from frontend
+INSERT INTO rooms (id, name, floor, room_type, capacity) VALUES
+  -- Floor 1
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '과학실', 1, 'special', 30),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '컴퓨터실', 1, 'special', 35),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '교무실 A', 1, 'teacher_room', 10),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '1-1 교실', 1, 'classroom', 40),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a15', '1-2 교실', 1, 'classroom', 40),
+  -- Floor 2
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a21', '미술실', 2, 'special', 25),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22', '음악실', 2, 'special', 20),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a23', '교무실 B', 2, 'teacher_room', 10),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a24', '2-1 교실', 2, 'classroom', 40),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a25', '2-2 교실', 2, 'classroom', 40);

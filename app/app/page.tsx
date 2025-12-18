@@ -1,27 +1,27 @@
-import { createClient } from '@/lib/supabase/server'
-import { SchoolMap } from '@/components/school-map'
-import { redirect } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { LogOut, School, Calendar } from 'lucide-react'
-import Link from 'next/link'
+import { createClient } from "@/lib/supabase/server";
+import { SchoolMap } from "@/components/school-map";
+import { redirect } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { LogOut, School } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
 
 export default async function DashboardPage() {
-  const supabase = await createClient()
+  const supabase = await createClient();
 
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/login')
+    redirect("/login");
   }
 
   const handleSignOut = async () => {
-    'use server'
-    const supabase = await createClient()
-    await supabase.auth.signOut()
-    redirect('/login')
-  }
+    "use server";
+    const supabase = await createClient();
+    await supabase.auth.signOut();
+    redirect("/login");
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -36,24 +36,16 @@ export default async function DashboardPage() {
                   학교 포털
                 </h1>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  환영합니다, {user.email?.split('@')[0]}님
+                  환영합니다, {user.email?.split("@")[0]}님
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" asChild>
-                <Link href="/app/timetable">
-                  <Calendar className="h-4 w-4 mr-2" />
-                  시간표
-                </Link>
+            <form action={handleSignOut}>
+              <Button variant="outline" type="submit">
+                <LogOut className="h-4 w-4 mr-2" />
+                로그아웃
               </Button>
-              <form action={handleSignOut}>
-                <Button variant="outline" type="submit">
-                  <LogOut className="h-4 w-4 mr-2" />
-                  로그아웃
-                </Button>
-              </form>
-            </div>
+            </form>
           </div>
         </div>
       </header>
@@ -74,5 +66,5 @@ export default async function DashboardPage() {
         </div>
       </main>
     </div>
-  )
+  );
 }
