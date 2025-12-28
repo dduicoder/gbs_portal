@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 2485 2021" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <g transform="matrix(1,0,0,1,-872.353675,-2534.916667)">
+        <g transform="matrix(0.644796,0,0,3.014925,305.018456,869.746269)">
+            <rect x="1063" y="553" width="442" height="469" style="fill:rgb(240,240,240);fill-opacity:0;stroke:black;stroke-width:1.91px;"/>
+        </g>
+        <g transform="matrix(4.678733,0,0,0.179104,-4099.056205,4083.955224)">
+            <path d="M1172.218,553L1505,553L1505,1022L1063,1022L1063,553L1148.707,553L1148.707,-8637.167L1172.218,-8637.167L1172.218,553Z" style="fill:rgb(235,235,235);fill-opacity:0;stroke:black;stroke-width:1.26px;"/>
+        </g>
+        <g transform="matrix(0.633484,0,0,0.249467,1248.043343,3928.044776)">
+            <rect x="1063" y="553" width="442" height="469" style="fill:rgb(235,235,235);fill-opacity:0;stroke:black;stroke-width:8.65px;"/>
+        </g>
+        <g transform="matrix(0.341629,0,0,0.249467,1407.285424,3928.044776)">
+            <rect x="1063" y="553" width="442" height="469" style="fill:rgb(235,235,235);fill-opacity:0;stroke:black;stroke-width:13.93px;"/>
+        </g>
+        <g transform="matrix(5.61086,0,0,0.609808,-5089.906884,3929.776119)">
+            <path d="M1505,415.252L1505,1022L1063,1022L1063,553L1431.571,553L1431.571,415.252L1505,415.252Z" style="fill:rgb(235,235,235);fill-opacity:0;stroke:black;stroke-width:1.04px;"/>
+        </g>
+        <g transform="matrix(0.170814,0,0,0.249467,1588.861216,3928.044776)">
+            <rect x="1063" y="553" width="442" height="469" style="fill:rgb(240,240,240);stroke:black;stroke-width:19.49px;"/>
+        </g>
+        <g transform="matrix(0.170814,0,0,0.249467,1664.361216,3928.044776)">
+            <rect x="1063" y="553" width="442" height="469" style="fill:rgb(240,240,240);stroke:black;stroke-width:19.49px;"/>
+        </g>
+    </g>
+</svg>

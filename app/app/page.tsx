@@ -33,7 +33,7 @@ export default async function DashboardPage() {
               <School className="h-8 w-8 text-blue-600" />
               <div>
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                  학교 포털
+                  교실 예약
                 </h1>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   환영합니다, {user.email?.split("@")[0]}님
@@ -55,7 +55,7 @@ export default async function DashboardPage() {
         <div className="space-y-6">
           <div>
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-              학교 지도 및 교실 예약
+              교실 예약
             </h2>
             <p className="text-gray-600 dark:text-gray-400">
               교실을 클릭하여 예약 현황을 확인하고 예약하세요

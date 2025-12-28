@@ -10,7 +10,7 @@ const pretendard = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "학교 포털 - 경북고등학교",
+  title: "교실 예약 - 경기북과학고등학교",
   description: "교실 예약 및 교사 재실 확인을 위한 학교 포털",
 };
 

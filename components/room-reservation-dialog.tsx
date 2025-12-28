@@ -35,32 +35,32 @@ const PERIODS = [
   {
     value: "self_study_1",
     label: "자습 1교시",
-    startTime: "19:30",
-    endTime: "20:20",
+    startTime: "18:50",
+    endTime: "19:40",
   },
   {
     value: "self_study_2",
     label: "자습 2교시",
-    startTime: "20:30",
-    endTime: "21:20",
+    startTime: "19:50",
+    endTime: "20:40",
   },
   {
     value: "self_study_3",
     label: "자습 3교시",
-    startTime: "21:30",
-    endTime: "22:20",
+    startTime: "20:50",
+    endTime: "21:40",
   },
   {
     value: "extension_1",
     label: "연장 1교시",
-    startTime: "22:30",
-    endTime: "23:20",
+    startTime: "22:10",
+    endTime: "22:50",
   },
   {
     value: "extension_2",
     label: "연장 2교시",
-    startTime: "23:30",
-    endTime: "00:20",
+    startTime: "23:00",
+    endTime: "23:30",
   },
 ];
 
@@ -81,12 +81,27 @@ export function RoomReservationDialog({
   const [success, setSuccess] = useState<string | null>(null);
 
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-  const [selectedPeriod, setSelectedPeriod] = useState("");
+  const [selectedPeriods, setSelectedPeriods] = useState<string[]>([]);
   const [purpose, setPurpose] = useState("");
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [editingReservation, setEditingReservation] = useState<Reservation | null>(null);
+  const [editingReservation, setEditingReservation] =
+    useState<Reservation | null>(null);
+  const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(null);
 
   const supabase = createClient();
+
+  // Get current user email
+  useEffect(() => {
+    const getCurrentUser = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (user?.email) {
+        setCurrentUserEmail(user.email);
+      }
+    };
+    getCurrentUser();
+  }, [supabase]);
 
   // Convert selectedDate to string format for form submission
   const reservationDate = selectedDate
@@ -140,7 +155,6 @@ export function RoomReservationDialog({
     return map;
   }, [reservations]);
 
-
   // 달력 헬퍼 함수들
   const getDaysInMonth = (date: Date) => {
     const year = date.getFullYear();
@@ -172,6 +186,7 @@ export function RoomReservationDialog({
     today.setHours(0, 0, 0, 0);
     if (date >= today) {
       setSelectedDate(date);
+      setSelectedPeriods([]); // Reset selected periods when date changes
     }
   };
 
@@ -191,11 +206,11 @@ export function RoomReservationDialog({
       }
 
       if (editingReservation) {
-        // Update existing reservation
+        // For editing, we only allow single period (from selectedPeriods[0])
         const { error: updateError } = await supabase
           .from("room_reservations")
           .update({
-            period: selectedPeriod,
+            period: selectedPeriods[0],
             purpose: purpose || null,
           })
           .eq("id", editingReservation.id);
@@ -204,37 +219,46 @@ export function RoomReservationDialog({
 
         setSuccess("예약이 성공적으로 수정되었습니다!");
       } else {
-        // Check for overlapping reservations (same period)
+        // Check for overlapping reservations for all selected periods
         const { data: conflicts } = await supabase
           .from("room_reservations")
           .select("*")
           .eq("room_id", room.id)
           .eq("reservation_date", reservationDate)
-          .eq("period", selectedPeriod);
+          .in("period", selectedPeriods);
 
         if (conflicts && conflicts.length > 0) {
-          throw new Error("이 교시는 이미 예약되어 있습니다");
+          const conflictPeriods = conflicts
+            .map((c) => PERIODS.find((p) => p.value === c.period)?.label)
+            .join(", ");
+          throw new Error(
+            `다음 교시가 이미 예약되어 있습니다: ${conflictPeriods}`
+          );
         }
 
-        // Create reservation
+        // Create multiple reservations (one for each selected period)
+        const reservations = selectedPeriods.map((period) => ({
+          room_id: room.id,
+          user_id: user.id,
+          user_email: user.email,
+          reservation_date: reservationDate,
+          period: period,
+          purpose: purpose || null,
+        }));
+
         const { error: insertError } = await supabase
           .from("room_reservations")
-          .insert({
-            room_id: room.id,
-            user_id: user.id,
-            user_email: user.email,
-            reservation_date: reservationDate,
-            period: selectedPeriod,
-            purpose: purpose || null,
-          });
+          .insert(reservations);
 
         if (insertError) throw insertError;
 
-        setSuccess("예약이 성공적으로 완료되었습니다!");
+        setSuccess(
+          `${selectedPeriods.length}개 교시 예약이 성공적으로 완료되었습니다!`
+        );
       }
 
       setSelectedDate(undefined);
-      setSelectedPeriod("");
+      setSelectedPeriods([]);
       setPurpose("");
       setEditingReservation(null);
       fetchReservations();
@@ -248,14 +272,14 @@ export function RoomReservationDialog({
   const handleEditReservation = (reservation: Reservation) => {
     setEditingReservation(reservation);
     setSelectedDate(new Date(reservation.reservation_date));
-    setSelectedPeriod(reservation.period);
+    setSelectedPeriods([reservation.period]);
     setPurpose(reservation.purpose || "");
   };
 
   const handleCancelEdit = () => {
     setEditingReservation(null);
     setSelectedDate(undefined);
-    setSelectedPeriod("");
+    setSelectedPeriods([]);
     setPurpose("");
     setError(null);
   };
@@ -315,7 +339,7 @@ export function RoomReservationDialog({
 
             {/* Calendar Header */}
             <div className="border rounded-lg overflow-hidden">
-              <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 border-b">
+              <div className="flex items-center justify-between p-4 border-b">
                 <Button
                   type="button"
                   variant="ghost"
@@ -340,12 +364,16 @@ export function RoomReservationDialog({
               </div>
 
               {/* Weekday Headers */}
-              <div className="grid grid-cols-7 border-b bg-gray-50 dark:bg-gray-800">
+              <div className="grid grid-cols-7">
                 {["일", "월", "화", "수", "목", "금", "토"].map((day, idx) => (
                   <div
                     key={day}
                     className={`p-2 text-center text-xs font-medium ${
-                      idx === 0 ? "text-red-600" : idx === 6 ? "text-blue-600" : ""
+                      idx === 0
+                        ? "text-red-600"
+                        : idx === 6
+                        ? "text-blue-600"
+                        : ""
                     }`}
                   >
                     {day}
@@ -376,24 +404,35 @@ export function RoomReservationDialog({
                   for (let day = 1; day <= daysInMonth; day++) {
                     const date = new Date(year, month, day);
                     const dateStr = date.toISOString().split("T")[0];
-                    const dayReservations = reservationsByDate.get(dateStr) || [];
+                    const dayReservations =
+                      reservationsByDate.get(dateStr) || [];
                     const isPast = date < today;
-                    const isToday = dateStr === today.toISOString().split("T")[0];
+                    const isToday =
+                      dateStr === today.toISOString().split("T")[0];
                     const isSelected =
                       selectedDate &&
                       dateStr === selectedDate.toISOString().split("T")[0];
                     const dayOfWeek = date.getDay();
+                    const disabled =
+                      isPast ||
+                      dayOfWeek === 0 ||
+                      dayOfWeek === 5 ||
+                      dayOfWeek === 6;
 
                     days.push(
                       <button
                         key={day}
                         type="button"
                         onClick={() => handleDateClick(date)}
-                        disabled={isPast}
+                        disabled={disabled}
                         className={`
                           aspect-square p-2 border border-gray-200 dark:border-gray-700
                           transition-colors relative
-                          ${isPast ? "bg-gray-50 dark:bg-gray-900 cursor-not-allowed opacity-50" : "hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer"}
+                          ${
+                            disabled
+                              ? "bg-gray-550 dark:bg-gray-900 cursor-not-allowed opacity-30"
+                              : "hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer"
+                          }
                           ${isToday ? "ring-2 ring-blue-500 ring-inset" : ""}
                           ${isSelected ? "bg-blue-100 dark:bg-blue-900/40" : ""}
                         `}
@@ -438,57 +477,6 @@ export function RoomReservationDialog({
                 })()}
               </div>
             </div>
-
-            {/* Selected Date Info */}
-            {selectedDate && reservationsByDate.has(reservationDate) && (
-              <div className="mt-4 p-4 border rounded-lg bg-blue-50 dark:bg-blue-900/20">
-                <h4 className="font-semibold mb-2">
-                  {selectedDate.toLocaleDateString("ko-KR")} 예약 현황
-                </h4>
-                <div className="space-y-2">
-                  {reservationsByDate.get(reservationDate)!.map((res, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center justify-between p-2 rounded bg-white dark:bg-gray-800 border"
-                    >
-                      <div className="text-sm">
-                        <span className="font-medium">
-                          {PERIODS.find((p) => p.value === res.period)?.label}
-                        </span>
-                        <span className="text-gray-600 dark:text-gray-400 ml-2">
-                          {res.user_email.split("@")[0]}
-                        </span>
-                        {res.purpose && (
-                          <span className="text-gray-500 ml-2">
-                            ({res.purpose})
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex gap-1">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleEditReservation(res)}
-                          className="h-7 w-7 p-0"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDeleteReservation(res.id)}
-                          className="h-7 w-7 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* New Reservation Form */}
@@ -513,21 +501,89 @@ export function RoomReservationDialog({
               </div>
 
               <div>
-                <Label htmlFor="period">교시</Label>
-                <select
-                  id="period"
-                  required
-                  value={selectedPeriod}
-                  onChange={(e) => setSelectedPeriod(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-3 py-2 text-sm"
-                >
-                  <option value="">교시를 선택하세요</option>
-                  {PERIODS.map((period) => (
-                    <option key={period.value} value={period.value}>
-                      {period.label} ({period.startTime} - {period.endTime})
-                    </option>
-                  ))}
-                </select>
+                <Label>교시 선택 (복수 선택 가능)</Label>
+                <div className="mt-2 space-y-2">
+                  {PERIODS.map((period) => {
+                    const reservation = reservationsByDate
+                      .get(reservationDate)
+                      ?.find(
+                        (r) =>
+                          r.period === period.value &&
+                          r.id !== editingReservation?.id
+                      );
+                    const isReserved = !!reservation;
+                    const isOwnReservation =
+                      reservation &&
+                      reservation.user_email === currentUserEmail;
+
+                    return (
+                      <div
+                        key={period.value}
+                        onClick={() => {
+                          if (!isReserved) {
+                            if (selectedPeriods.includes(period.value)) {
+                              setSelectedPeriods(
+                                selectedPeriods.filter(
+                                  (p) => p !== period.value
+                                )
+                              );
+                            } else {
+                              setSelectedPeriods([
+                                ...selectedPeriods,
+                                period.value,
+                              ]);
+                            }
+                          }
+                        }}
+                        className={`flex items-center gap-3 p-3 rounded-md border transition-colors ${
+                          isReserved
+                            ? "bg-gray-100 dark:bg-gray-800 border-gray-300 dark:border-gray-600 opacity-60 cursor-not-allowed"
+                            : selectedPeriods.includes(period.value)
+                            ? "bg-blue-50 dark:bg-blue-900/20 border-blue-500 cursor-pointer"
+                            : "border-gray-300 dark:border-gray-700 hover:border-blue-300 cursor-pointer"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedPeriods.includes(period.value)}
+                          disabled={isReserved}
+                          onChange={() => {}} // Handled by div onClick
+                          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 pointer-events-none"
+                        />
+                        <div className="flex-1">
+                          <div className="font-medium text-sm">
+                            {period.label}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {period.startTime} - {period.endTime}
+                            {isReserved && reservation && (
+                              <span>
+                                {" · "}
+                                {reservation.user_email.split("@")[0]}
+                                {reservation.purpose &&
+                                  ` · ${reservation.purpose}`}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        {isOwnReservation && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteReservation(reservation.id);
+                            }}
+                            className="h-7 w-7 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
               <div>
@@ -569,7 +625,7 @@ export function RoomReservationDialog({
                 <Button
                   type="submit"
                   className={editingReservation ? "flex-1" : "w-full"}
-                  disabled={loading}
+                  disabled={loading || selectedPeriods.length === 0}
                 >
                   {loading
                     ? editingReservation
@@ -577,6 +633,8 @@ export function RoomReservationDialog({
                       : "예약 중..."
                     : editingReservation
                     ? "예약 수정"
+                    : selectedPeriods.length > 0
+                    ? `교실 예약 (${selectedPeriods.length}개 교시)`
                     : "교실 예약"}
                 </Button>
               </div>

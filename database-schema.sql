@@ -23,15 +23,6 @@ CREATE TABLE room_reservations (
   CONSTRAINT no_overlap UNIQUE (room_id, reservation_date, period)
 );
 
--- Create teacher_presence table (for showing which teachers are present)
-CREATE TABLE teacher_presence (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  room_id UUID REFERENCES rooms(id) ON DELETE CASCADE,
-  teacher_name TEXT NOT NULL,
-  is_present BOOLEAN DEFAULT false,
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW())
-);
-
 -- Enable Row Level Security
 ALTER TABLE rooms ENABLE ROW LEVEL SECURITY;
 ALTER TABLE room_reservations ENABLE ROW LEVEL SECURITY;
